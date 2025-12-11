@@ -1,0 +1,129 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import FeaturedCarousel from '../components/FeaturedCarousel.astro';
+import CategoryGrid from '../components/CategoryGrid.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import Newsletter from '../components/Newsletter.astro';
+import { getCollection } from 'astro:content';
+
+const allPosts = await getCollection('blog', ({ data }) => !data.draft);
+const sortedPosts = allPosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const featuredPosts = sortedPosts.filter(post => post.data.featured).slice(0, 5); // Filters by `featured: true`
+const latestNews = sortedPosts.filter(post => post.data.category === 'news').slice(0, 3); // Filters by `category: 'news'`
+const erpPosts = sortedPosts.filter(post => post.data.category === 'ERP & Enterprise').slice(0, 3);
+const martechPosts = sortedPosts.filter(post => post.data.category === 'martech').slice(0, 3);
+const aiPosts = sortedPosts.filter(post => post.data.category === 'ai').slice(0, 3);
+---
+
+<pre>Total Posts Found: {allPosts.length}</pre>
+<BaseLayout 
+  title="Stay Ahead in the IT Revolution" 
+  description="IT Beast delivers deep insights on IT, ERP, Martech, AI, and modern enterprise technologies. Expert analysis, reviews, and tutorials for tech professionals."
+>
+  <!-- Hero Section -->
+  <Hero />
+
+  <!-- Featured Articles Carousel -->
+  {featuredPosts.length > 0 && (
+    <section class="py-12 bg-gray-50 dark:bg-gray-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 class="text-3xl font-display font-bold text-gray-900 dark:text-white mb-8">
+          Featured Articles
+        </h2>
+        <FeaturedCarousel posts={featuredPosts} />
+      </div>
+    </section>
+  )}
+
+  <!-- Category Grid -->
+  <section class="py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class="text-3xl font-display font-bold text-gray-900 dark:text-white mb-8 text-center">
+        Explore Topics
+      </h2>
+      <CategoryGrid />
+    </div>
+  </section>
+
+  <!-- Latest Content Grid -->
+  <section class="py-12 bg-gray-50 dark:bg-gray-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+        <!-- Latest News -->
+        <div>
+          <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-display font-bold text-gray-900 dark:text-white">
+              Latest News
+            </h2>
+            <a href="/category/news" class="text-brand-blue-600 hover:text-brand-blue-700 dark:text-brand-blue-400 dark:hover:text-brand-blue-300 text-sm font-medium">
+              View all →
+            </a>
+          </div>
+          <div class="space-y-6">
+            {latestNews.map(post => (
+              <ArticleCard post={post} variant="compact" />
+            ))}
+          </div>
+        </div>
+
+        <!-- ERP & Enterprise -->
+        <div>
+          <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-display font-bold text-gray-900 dark:text-white">
+              ERP & Enterprise
+            </h2>
+            <a href="/category/erp" class="text-brand-blue-600 hover:text-brand-blue-700 dark:text-brand-blue-400 dark:hover:text-brand-blue-300 text-sm font-medium">
+              View all →
+            </a>
+          </div>
+          <div class="space-y-6">
+            {erpPosts.map(post => (
+              <ArticleCard post={post} variant="compact" />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <!-- Martech & AI Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 mt-12">
+        <!-- Martech -->
+        <div>
+          <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-display font-bold text-gray-900 dark:text-white">
+              Martech & Digital Marketing
+            </h2>
+            <a href="/category/martech" class="text-brand-blue-600 hover:text-brand-blue-700 dark:text-brand-blue-400 dark:hover:text-brand-blue-300 text-sm font-medium">
+              View all →
+            </a>
+          </div>
+          <div class="space-y-6">
+            {martechPosts.map(post => (
+              <ArticleCard post={post} variant="compact" />
+            ))}
+          </div>
+        </div>
+
+        <!-- AI & Analytics -->
+        <div>
+          <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-display font-bold text-gray-900 dark:text-white">
+              AI & Analytics
+            </h2>
+            <a href="/category/ai" class="text-brand-blue-600 hover:text-brand-blue-700 dark:text-brand-blue-400 dark:hover:text-brand-blue-300 text-sm font-medium">
+              View all →
+            </a>
+          </div>
+          <div class="space-y-6">
+            {aiPosts.map(post => (
+              <ArticleCard post={post} variant="compact" />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Newsletter Section -->
+  <Newsletter />
+</BaseLayout>

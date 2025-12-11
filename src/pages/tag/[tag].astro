@@ -1,0 +1,94 @@
+---
+// src/pages/tag/[tag].astro
+import { getCollection, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+
+// 1. GET STATIC PATHS: Find all unique tags and generate a page for each.
+export async function getStaticPaths() {
+    const allPosts = await getCollection('blog', ({ data }) => !data.draft);
+    
+    // Flatten all tags into a single array, convert to lowercase, and get unique values
+    const tags = [...new Set(
+        allPosts.flatMap(post => post.data.tags.map((tag: string) => tag.toLowerCase()))
+    )];
+
+    return tags.map((tag) => {
+        const postsWithTag = allPosts
+            // Filter: check if the post's tags array includes the current tag (case-insensitive)
+            .filter(post => post.data.tags.some((t: string) => t.toLowerCase() === tag))
+            .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+        return {
+            params: { tag }, // Sets the URL path: /tag/copilot
+            props: { tag, posts: postsWithTag },
+        };
+    });
+}
+
+// 2. RECEIVE PROPS
+interface Props {
+    tag: string;
+    posts: CollectionEntry<'blog'>[];
+}
+const { tag, posts } = Astro.props;
+
+const title = `Articles Tagged #${tag}`;
+const description = `All articles tagged #${tag} from IT Beast.`;
+---
+
+<BaseLayout {title} {description}>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="mb-12 text-center">
+            <div class="text-6xl mb-4">🏷️</div>
+            <h1 class="text-4xl md:text-5xl font-display font-bold text-gray-900 dark:text-white mb-4">
+                Tag: <span class="capitalize">#{tag}</span>
+            </h1>
+            <p class="text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto mb-6">
+                {description}
+            </p>
+            <div class="inline-flex items-center px-4 py-2 bg-brand-blue-100 dark:bg-brand-blue-900 text-brand-blue-800 dark:text-brand-blue-200 rounded-full">
+                <svg class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h.01M17 3h.01M17 7h.01M3 3h.01M3 7h.01M7 21h.01M7 17h.01M17 21h.01M17 17h.01M3 21h.01M3 17h.01M21 3h.01M21 7h.01M21 21h.01M21 17h.01" />
+                </svg>
+                <span class="font-semibold">{posts.length} {posts.length === 1 ? 'Article' : 'Articles'}</span>
+            </div>
+        </div>
+        
+        <div class="mb-8">
+            <a 
+                href="/blog"
+                class="inline-flex items-center text-brand-blue-600 hover:text-brand-blue-700 dark:text-brand-blue-400 dark:hover:text-brand-blue-300 font-medium"
+            >
+                <svg class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                Back to All Articles
+            </a>
+        </div>
+
+        {posts.length > 0 ? (
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {posts.map(post => (
+                    <ArticleCard post={post} />
+                ))}
+            </div>
+        ) : (
+            <div class="text-center py-12">
+                <div class="text-6xl mb-4">📭</div>
+                <h2 class="text-2xl font-display font-bold text-gray-900 dark:text-white mb-2">
+                    No articles yet
+                </h2>
+                <p class="text-gray-600 dark:text-gray-400 mb-6">
+                    Check back soon for new content with this tag!
+                </p>
+                <a 
+                    href="/blog"
+                    class="inline-flex items-center px-6 py-3 bg-brand-blue-600 text-white rounded-lg font-semibold hover:bg-brand-blue-700 transition-colors"
+                >
+                    Browse All Articles
+                </a>
+            </div>
+        )}
+    </div>
+</BaseLayout>

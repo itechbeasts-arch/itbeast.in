@@ -1,0 +1,126 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { getCollection } from 'astro:content';
+
+const categories = ['news', 'erp', 'martech', 'ai', 'reviews', 'tutorials', 'insights'];
+
+export async function getStaticPaths() {
+  const allPosts = await getCollection('blog', ({ data }) => !data.draft);
+  
+  return categories.map((category) => {
+    const filteredPosts = allPosts.filter(post => post.data.category.toLowerCase() === category);
+    return {
+      params: { category },
+      props: { posts: filteredPosts },
+    };
+  });
+}
+
+const { category } = Astro.params;
+const { posts } = Astro.props;
+
+const sortedPosts = posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const categoryInfo: Record<string, { name: string; description: string; icon: string }> = {
+  news: {
+    name: 'Tech News',
+    description: 'Latest news and updates from the IT and enterprise technology world',
+    icon: '📰'
+  },
+  erp: {
+    name: 'ERP & Enterprise',
+    description: 'Enterprise resource planning, business systems, and digital transformation',
+    icon: '🏢'
+  },
+  martech: {
+    name: 'Martech',
+    description: 'Marketing technology, automation, and digital marketing platforms',
+    icon: '📊'
+  },
+  ai: {
+    name: 'AI & Analytics',
+    description: 'Artificial intelligence, machine learning, and data analytics insights',
+    icon: '🤖'
+  },
+  reviews: {
+    name: 'Reviews',
+    description: 'In-depth product reviews, comparisons, and recommendations',
+    icon: '⭐'
+  },
+  tutorials: {
+    name: 'Tutorials',
+    description: 'Step-by-step guides, how-tos, and practical implementations',
+    icon: '📚'
+  },
+  insights: {
+    name: "Founder's Insights",
+    description: 'Expert perspectives and thought leadership from Vijay Mishra',
+    icon: '💡'
+  },
+};
+
+const info = categoryInfo[category] || { name: category, description: '', icon: '📝' };
+---
+
+<BaseLayout 
+  title={`${info.name} - IT Beast`}
+  description={info.description}
+>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <!-- Category Header -->
+    <div class="mb-12 text-center">
+      <div class="text-6xl mb-4">{info.icon}</div>
+      <h1 class="text-4xl md:text-5xl font-display font-bold text-gray-900 dark:text-white mb-4">
+        {info.name}
+      </h1>
+      <p class="text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto mb-6">
+        {info.description}
+      </p>
+      <div class="inline-flex items-center px-4 py-2 bg-brand-blue-100 dark:bg-brand-blue-900 text-brand-blue-800 dark:text-brand-blue-200 rounded-full">
+        <svg class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <span class="font-semibold">{sortedPosts.length} {sortedPosts.length === 1 ? 'Article' : 'Articles'}</span>
+      </div>
+    </div>
+
+    <!-- Back to Blog -->
+    <div class="mb-8">
+      <a 
+        href="/blog"
+        class="inline-flex items-center text-brand-blue-600 hover:text-brand-blue-700 dark:text-brand-blue-400 dark:hover:text-brand-blue-300 font-medium"
+      >
+        <svg class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        Back to All Articles
+      </a>
+    </div>
+
+    <!-- Posts Grid -->
+    {sortedPosts.length > 0 ? (
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {sortedPosts.map(post => (
+          <ArticleCard post={post} />
+        ))}
+      </div>
+    ) : (
+      <div class="text-center py-12">
+        <div class="text-6xl mb-4">📭</div>
+        <h2 class="text-2xl font-display font-bold text-gray-900 dark:text-white mb-2">
+          No articles yet
+        </h2>
+        <p class="text-gray-600 dark:text-gray-400 mb-6">
+          Check back soon for new content in this category!
+        </p>
+        <a 
+          href="/blog"
+          class="inline-flex items-center px-6 py-3 bg-brand-blue-600 text-white rounded-lg font-semibold hover:bg-brand-blue-700 transition-colors"
+        >
+          Browse All Articles
+        </a>
+      </div>
+    )}
+  </div>
+</BaseLayout>

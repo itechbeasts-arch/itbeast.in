@@ -1,0 +1,71 @@
+# public/admin/config.yml
+
+backend:
+  # The type of Git service you are using (GitHub, GitLab, or Bitbucket)
+  # Replace 'YOUR_GIT_PROVIDER' with 'github', 'gitlab', or 'bitbucket'
+  name: git-gateway 
+  branch: main # Change this if your primary branch is named something else (e.g., master)
+  # Uncomment the lines below if you are using Netlify Identity/Auth, which is highly recommended:
+  # identity_url: https://YOUR-SITE-NAME.netlify.app/.netlify/identity
+  # gateway_url: https://YOUR-SITE-NAME.netlify.app/.netlify/git/
+  
+publish_mode: editorial_workflow # Recommended: Allows drafts, reviews, and scheduled publishing
+
+# === Collections: Defines your content types ===
+
+# Collection 1: Blog Posts (Maps to src/content/blog)
+- name: "blog" 
+  label: "Blog Posts"
+  folder: "src/content/blog"
+  create: true
+  slug: "{{slug}}" # Use the filename as the slug
+  extension: "md" # Uses Markdown files
+  format: "frontmatter" # Uses YAML frontmatter block (---)
+  
+  fields:
+    # ------------------ FRONTMATTER FIELDS ------------------
+    - { label: "Title", name: "title", widget: "string", required: true }
+    - { label: "Draft", name: "draft", widget: "boolean", default: true }
+    - { label: "Featured Post", name: "featured", widget: "boolean", default: false }
+    - { label: "Publish Date", name: "pubDate", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", required: true }
+    - { label: "Update Date (Optional)", name: "updatedDate", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", required: false }
+    - { label: "Description / SEO", name: "description", widget: "text", required: true }
+    - { label: "Hero Image URL", name: "heroImage", widget: "image", required: false, allow_multiple: false, choose_url: false, media_folder: "/public/images/posts" }
+    
+    - label: "Author"
+      name: "author"
+      widget: "relation"
+      # Points to the authors collection to dynamically select the author name
+      collection: "authors" 
+      search_fields: ["name"]
+      value_field: "name"
+      display_fields: ["name"]
+      required: true
+      
+    - label: "Category"
+      name: "category"
+      widget: "select"
+      options: ["news", "erp", "martech", "ai", "reviews", "tutorials", "insights"]
+      required: true
+      
+    - label: "Tags"
+      name: "tags"
+      widget: "list"
+      required: true
+      
+    # ------------------ ARTICLE BODY ------------------
+    - { label: "Body", name: "body", widget: "markdown", required: true }
+
+# Collection 2: Authors (Maps to src/content/authors)
+- name: "authors" 
+  label: "Authors"
+  folder: "src/content/authors"
+  create: true
+  slug: "{{slug}}"
+  extension: "json" # Uses JSON files
+  format: "json"
+  
+  fields:
+    - { label: "Full Name", name: "name", widget: "string", required: true }
+    - { label: "Bio (Short)", name: "bio", widget: "string", required: true }
+    - { label: "Avatar Image File", name: "avatar", widget: "image", required: false, allow_multiple: false, choose_url: false, media_folder: "/public/images/authors" }

@@ -1,0 +1,69 @@
+---
+// src/layouts/BaseLayout.astro
+import '../styles/global.css'; 
+
+interface Props {
+	title: string;
+	description: string;
+	image?: string;
+	article?: boolean;
+}
+
+const { title, description, image, article = false } = Astro.props;
+
+// Default Meta Properties
+const siteTitle = title || 'IT Beast: Deep Tech Insights';
+const siteDescription = description || 'Deep insights on ERP, Martech, AI, and enterprise technologies. Expert analysis, reviews, and tutorials for modern IT professionals.';
+const socialImage = image || '/social-default.jpg';
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+---
+
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth antialiased dark">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<meta name="generator" content={Astro.generator} />
+	
+	<title>{siteTitle}</title>
+	<meta name="description" content={siteDescription} />
+	<link rel="canonical" href={canonicalURL} />
+
+	<meta property="og:title" content={siteTitle} />
+	<meta property="og:description" content={siteDescription} />
+	<meta property="og:url" content={canonicalURL} />
+	<meta property="og:image" content={socialImage} />
+	<meta property="og:type" content={article ? 'article' : 'website'} />
+	
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:title" content={siteTitle} />
+	<meta name="twitter:description" content={siteDescription} />
+	<meta name="twitter:image" content={socialImage} />
+	<meta name="twitter:creator" content="@YourTwitterHandle" />
+
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+	<script is:inline>
+		const theme = localStorage.getItem('theme');
+		if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+			document.documentElement.classList.add('dark');
+		} else {
+			document.documentElement.classList.remove('dark');
+		}
+	</script>
+</head>
+<body class="min-h-screen flex flex-col bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-300 transition-colors duration-500">
+    <Header />
+    
+	<main class="flex-grow">
+		<slot />
+		</main>
+
+    <Footer />
+</body>
+</html>

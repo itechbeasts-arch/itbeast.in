@@ -1,0 +1,36 @@
+---
+import { getCollection } from 'astro:content';
+import ArticleCard from './ArticleCard.astro';
+
+interface Props {
+  category: string;
+  currentSlug: string;
+}
+
+const { category, currentSlug } = Astro.props;
+
+// Get all posts in the same category, excluding current post
+const allPosts = await getCollection('blog', ({ data }) => 
+  !data.draft && data.category === category
+);
+
+const relatedPosts = allPosts
+  .filter(post => !currentSlug.includes(post.slug))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+---
+
+{relatedPosts.length > 0 && (
+  <section class="py-12 bg-gray-50 dark:bg-gray-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class="text-3xl font-display font-bold text-gray-900 dark:text-white mb-8">
+        Related Articles
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        {relatedPosts.map(post => (
+          <ArticleCard post={post} />
+        ))}
+      </div>
+    </div>
+  </section>
+)}
